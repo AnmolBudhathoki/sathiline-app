@@ -321,7 +321,7 @@ document.getElementById("verifyProfileBtn")?.addEventListener("click", async () 
     setVerifyUIStatus("Comparing selfie with your profile photo...");
     const refImg = new Image();
     refImg.crossOrigin = "anonymous";
-    const apiBase = window.SATHILINE_API_BASE || "http://localhost:8000";
+    const apiBase = window.SATHILINE_API_BASE || "https://sathiline-api.onrender.com";
     refImg.src = primary.url.startsWith("http") ? primary.url : `${apiBase}${primary.url}`;
     await new Promise((resolve, reject) => {
       refImg.onload = resolve;

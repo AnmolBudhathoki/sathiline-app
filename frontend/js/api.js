@@ -1,4 +1,4 @@
-export const API_BASE = window.SATHILINE_API_BASE || "http://localhost:8000";
+export const API_BASE = window.SATHILINE_API_BASE || "https://sathiline-api.onrender.com";
 export const WS_BASE = API_BASE.replace(/^http/, "ws");
 
 export function getAccessToken() {
