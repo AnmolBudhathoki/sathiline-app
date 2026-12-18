@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -72,7 +73,8 @@ def get_current_user(
 
 
 def get_current_admin(current_user: User = Depends(get_current_user)) -> User:
-    if not current_user.is_admin:
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    if not current_user.is_admin and not (admin_email and current_user.email.lower() == admin_email):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
