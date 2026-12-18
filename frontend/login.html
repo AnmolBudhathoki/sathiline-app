@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SathiLine — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #120610; min-height: 100dvh; display: flex; justify-content: center; align-items: center; color: #fff; }
+    .auth-shell {
+      width: 100%; max-width: 430px; height: 100dvh; max-height: 920px; position: relative; overflow: hidden;
+      background: linear-gradient(145deg, #c03582 0%, #8a1d5e 45%, #4a0c35 100%);
+      background-size: 200% 200%; animation: bgShift 10s ease-in-out infinite;
+      display: flex; flex-direction: column; padding: 22px 20px 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+    }
+    @keyframes bgShift { 0% { background-position: 0% 20%; } 50% { background-position: 100% 80%; } 100% { background-position: 0% 20%; } }
+    .bg-hearts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .bg-hearts span { position: absolute; bottom: -40px; color: rgba(255,255,255,0.14); animation: floatUp linear infinite; user-select: none; }
+    @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 0; } 15% { opacity: 0.9; } 85% { opacity: 0.6; } 100% { transform: translateY(-110dvh) scale(1.25); opacity: 0; } }
+    .screen { position: relative; z-index: 2; display: none; flex-direction: column; flex: 1; }
+    .screen.active { display: flex; }
+    .auth-brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand-pill { font-size: 1rem; font-weight: 800; color: #fff; }
+    .skip-link { background: none; border: none; color: rgba(255,255,255,0.88); font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .welcome-copy { margin-top: auto; margin-bottom: 18px; }
+    .welcome-copy h1 { font-size: 1.85rem; font-weight: 800; line-height: 1.18; margin-bottom: 8px; }
+    .welcome-copy p { font-size: 0.88rem; line-height: 1.48; color: rgba(255,255,255,0.84); }
+    .auth-heading { text-align: center; margin: 20px 0; }
+    .auth-heading h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; }
+    .auth-heading p { font-size: 0.86rem; color: rgba(255,255,255,0.82); }
+    .auth-heading button { background: none; border: none; color: #ffd1e6; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .field-group { margin-bottom: 13px; }
+    .field-group label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 6px; }
+    .input-pill { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 12px 15px; }
+    .input-pill.error { border-color: #ff4d6d; background: rgba(255,77,109,0.14); }
+    .input-pill input { flex: 1; border: none; background: transparent; color: #fff; font-size: 0.9rem; outline: none; min-width: 0; }
+    .input-pill input::placeholder { color: rgba(255,255,255,0.62); }
+    .eye-btn { background: none; border: none; color: rgba(255,255,255,0.85); cursor: pointer; }
+    .field-error { color: #ff4d6d; font-size: 0.78rem; font-weight: 700; margin: 6px 0 0 12px; }
+    .glass-btn { width: 100%; padding: 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.38); background: linear-gradient(90deg, rgba(168,128,184,0.78), rgba(126,98,148,0.88)); color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .switch-footer { text-align: center; font-size: 0.82rem; color: rgba(255,255,255,0.84); margin-top: auto; padding-top: 16px; }
+    .switch-footer button { background: none; border: none; color: #fff; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: rgba(20,8,18,0.95); border: 1px solid rgba(255,138,180,0.5); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; z-index: 60; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
+
+    <section class="screen active" id="screenWelcome">
+      <div class="auth-brand"><span class="brand-pill">SathiLine</span><button type="button" class="skip-link" onclick="showScreen('screenLogin')">Login</button></div>
+      <div class="welcome-copy">
+        <h1>Where Matches Turn into Moments</h1>
+        <p>Discover meaningful connections with verified Nepali singles across Nepal and abroad.</p>
+      </div>
+      <button type="button" class="glass-btn" onclick="showScreen('screenLogin')">Get Started</button>
+    </section>
+
+    <section class="screen" id="screenLogin">
+      <div class="auth-brand"><button type="button" class="skip-link" onclick="showScreen('screenWelcome')">← Back</button><span class="brand-pill">SathiLine</span></div>
+      <div class="auth-heading"><h2>Welcome back !</h2><p>Login to continue.</p></div>
+      <form id="loginForm">
+        <div class="field-group"><label for="loginEmail">Email</label><div class="input-pill"><input id="loginEmail" type="email" placeholder="you@gmail.com" required /></div></div>
+        <div class="field-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-pill" id="loginPasswordWrap"><input id="loginPassword" type="password" placeholder="password" required /><button type="button" class="eye-btn" onclick="togglePassword('loginPassword')">👁</button></div>
+          <p id="loginPasswordError" class="field-error hidden"></p>
+        </div>
+        <button type="submit" class="glass-btn">Login</button>
+      </form>
+      <div class="switch-footer">Don't have an account? <button type="button" onclick="showScreen('screenSignup')">Create an account</button></div>
+    </section>
+
+    <section class="screen" id="screenSignup">
+      <div class="auth-brand"><button type="button" class="skip-link" onclick="showScreen('screenLogin')">← Back</button><span class="brand-pill">SathiLine</span></div>
+      <div class="auth-heading"><h2>Create an account</h2><p>Already have an account? <button type="button" onclick="showScreen('screenLogin')">Login</button></p></div>
+      <form id="signupForm">
+        <div class="field-group"><label for="signupName">Full Name</label><div class="input-pill"><input id="signupName" type="text" placeholder="Your full name" required /></div></div>
+        <div class="field-group"><label for="signupEmail">Email</label><div class="input-pill"><input id="signupEmail" type="email" placeholder="you@gmail.com" required /></div></div>
+        <div class="field-group"><label for="signupPassword">Password</label><div class="input-pill"><input id="signupPassword" type="password" placeholder="min 6 characters" minlength="6" required /><button type="button" class="eye-btn" onclick="togglePassword('signupPassword')">👁</button></div></div>
+        <button type="submit" class="glass-btn">Sign Up</button>
+      </form>
+    </section>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const API_BASE = window.SATHILINE_API_BASE || 'http://localhost:8000';
+    const toastEl = document.getElementById('toast');
+    const loginPasswordError = document.getElementById('loginPasswordError');
+    const loginPasswordWrap = document.getElementById('loginPasswordWrap');
+
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement('span');
+      s.textContent = '♥';
+      s.style.left = Math.random() * 94 + '%';
+      s.style.fontSize = (14 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (7 + Math.random() * 7) + 's';
+      s.style.animationDelay = (-Math.random() * 10) + 's';
+      document.getElementById('bgHearts').appendChild(s);
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+    }
+
+    function setError(msg) {
+      if (msg) {
+        loginPasswordError.textContent = msg;
+        loginPasswordError.classList.remove('hidden');
+        loginPasswordWrap.classList.add('error');
+      } else {
+        loginPasswordError.textContent = '';
+        loginPasswordError.classList.add('hidden');
+        loginPasswordWrap.classList.remove('error');
+      }
+    }
+
+    function showScreen(id) {
+      setError('');
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function togglePassword(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const display_name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signupPassword').value;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, display_name }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Could not create account');
+        document.getElementById('signupPassword').value = '';
+        showScreen('screenLogin');
+        document.getElementById('loginEmail').value = email;
+        showToast('Account created! Please login to continue.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setError('');
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.detail || 'Wrong password. Please try again.');
+          document.getElementById('loginPassword').value = '';
+          return;
+        }
+        localStorage.setItem('sathiline_access_token', data.access_token);
+        localStorage.setItem('sathiline_refresh_token', data.refresh_token);
+        localStorage.setItem('sathiline_user_email', data.email);
+        window.location.replace('./index.html#discover');
+      } catch (err) {
+        setError('Unable to reach server. Start the backend on port 8000.');
+      }
+    });
+
+  </script>
+</body>
+</html>

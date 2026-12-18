@@ -1,0 +1,314 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SathiLine Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0E0E12;
+      --surface: #15151C;
+      --card: #1A1A23;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F5F5F7;
+      --muted: #A0A0B0;
+      --dim: #707080;
+      --accent: #FF5C77;
+      --gold: #F2C97D;
+      --green: #34D399;
+      --red: #FB7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Top bar */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+    .brand-dot {
+      width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 92, 119, 0.16);
+      border: 1px solid rgba(255, 92, 119, 0.45); display: flex; align-items: center; justify-content: center;
+      color: var(--accent); font-size: 0.95rem;
+    }
+    .badge {
+      font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(242, 201, 125, 0.14); color: var(--gold); border: 1px solid rgba(242, 201, 125, 0.35);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-size: 0.84rem;
+      font-weight: 700; cursor: pointer; transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-approve { background: rgba(52, 211, 153, 0.16); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .btn-reject { background: rgba(251, 113, 133, 0.14); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.4); }
+
+    /* Login card */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card {
+      width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 28px 24px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+    .login-card h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    .login-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 20px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .field input {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .login-error { font-size: 0.8rem; color: var(--red); margin-top: 10px; min-height: 18px; }
+
+    /* Dashboard */
+    .container { max-width: 980px; margin: 0 auto; padding: 24px 20px 48px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .stat-value { font-size: 1.7rem; font-weight: 800; margin-top: 6px; color: var(--gold); }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .section-head h2 { font-size: 1.05rem; font-weight: 800; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .receipt-card {
+      background: var(--card); border: 1px solid var(--border-strong); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .receipt-img-wrap {
+      background: #0b0b0f; height: 220px; display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid var(--border); overflow: hidden; cursor: zoom-in;
+    }
+    .receipt-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .receipt-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .row { display: flex; justify-content: space-between; font-size: 0.84rem; }
+    .row span:first-child { color: var(--muted); }
+    .row span:last-child { font-weight: 700; text-align: right; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .card-actions .btn { flex: 1; }
+
+    .empty {
+      background: var(--card); border: 1px dashed var(--border-strong); border-radius: 16px;
+      padding: 40px 20px; text-align: center; color: var(--muted); font-size: 0.9rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #1f1f2b; color: var(--text); border: 1px solid var(--border-strong);
+      padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45); z-index: 50;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div class="login-wrap" id="loginView">
+    <form class="login-card" id="adminLoginForm">
+      <div class="brand" style="margin-bottom:14px;">
+        <div class="brand-dot">♥</div>
+        <span>SathiLine</span>
+        <span class="badge">Admin</span>
+      </div>
+      <h1>Admin Sign In</h1>
+      <p>Sign in with your SathiLine admin account to review payment receipts.</p>
+      <div class="field">
+        <label for="adminEmail">Email</label>
+        <input id="adminEmail" type="email" placeholder="anmolbudhathoki333@gmail.com" required />
+      </div>
+      <div class="field">
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Sign In</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+  </div>
+
+  <!-- Dashboard View -->
+  <div class="hidden" id="dashboardView">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot">♥</div>
+        <span>SathiLine</span>
+        <span class="badge">Admin Panel</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-secondary" id="refreshBtn">Refresh</button>
+        <button class="btn btn-secondary" id="logoutBtn">Log Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Pending Receipts</div>
+          <div class="stat-value" id="pendingCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Backend API</div>
+          <div class="stat-value" style="font-size:1.05rem;color:var(--green);margin-top:12px;">localhost:8000</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Pending Payment Receipts</h2>
+      </div>
+      <div id="receiptsList"></div>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const API_BASE = "http://localhost:8000";
+    const TOKEN_KEY = "sathiline_admin_token";
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY); }
+    function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
+    function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function api(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      const token = getToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (options.body && typeof options.body === "string" && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
+      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      if (!res.ok) {
+        let msg = `Request failed (${res.status})`;
+        try { const d = await res.json(); msg = d.detail || msg; } catch {}
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    function showLogin() {
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("dashboardView").classList.add("hidden");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      loadPending();
+    }
+
+    async function loadPending() {
+      const list = document.getElementById("receiptsList");
+      const countEl = document.getElementById("pendingCount");
+      list.innerHTML = `<div class="empty">Loading pending receipts...</div>`;
+      try {
+        const items = await api("/api/admin/subscriptions/pending");
+        countEl.textContent = items.length;
+        if (!items.length) {
+          list.innerHTML = `<div class="empty">No pending payment receipts right now.</div>`;
+          return;
+        }
+        list.innerHTML = `<div class="grid">${items.map((item) => {
+          const rawUrl = item.receipt_url || item.receipt_path || "";
+          const imgUrl = rawUrl ? (rawUrl.startsWith("http") ? rawUrl : `${API_BASE}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`) : "";
+          const amount = item.amount_npr ?? item.final_amount ?? item.amount ?? 199;
+          const method = (item.payment_method || "esewa").toUpperCase();
+          const userLabel = item.user_email || item.email || item.user_id || "User";
+          const promo = item.promo_code || "None";
+          return `
+            <div class="receipt-card" data-id="${escapeHtml(item.id)}">
+              <div class="receipt-img-wrap" ${imgUrl ? `onclick="window.open('${escapeHtml(imgUrl)}','_blank')"` : ""}>
+                ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="Receipt" onerror="this.parentElement.innerHTML='<span style=&quot;color:#707080;font-size:0.82rem;&quot;>Receipt preview unavailable</span>'" />` : `<span style="color:#707080;font-size:0.82rem;">No receipt image</span>`}
+              </div>
+              <div class="receipt-body">
+                <div class="row"><span>User</span><span>${escapeHtml(userLabel)}</span></div>
+                <div class="row"><span>Method</span><span>${escapeHtml(method)}</span></div>
+                <div class="row"><span>Amount</span><span style="color:var(--gold);">Rs. ${escapeHtml(amount)}</span></div>
+                <div class="row"><span>Promo</span><span>${escapeHtml(promo)}</span></div>
+                <div class="card-actions">
+                  <button class="btn btn-approve" onclick="reviewSub('${escapeHtml(item.id)}', 'approve')">Approve</button>
+                  <button class="btn btn-reject" onclick="reviewSub('${escapeHtml(item.id)}', 'reject')">Reject</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}</div>`;
+      } catch (err) {
+        if (String(err.message).includes("401") || String(err.message).includes("403")) {
+          clearToken();
+          showLogin();
+          document.getElementById("loginError").textContent = "Admin access required or session expired.";
+          return;
+        }
+        list.innerHTML = `<div class="empty" style="color:var(--red);">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    window.reviewSub = async (subId, decision) => {
+      try {
+        await api(`/api/admin/subscriptions/${subId}/review`, {
+          method: "POST",
+          body: JSON.stringify({ decision }),
+        });
+        showToast(decision === "approve" ? "Approved & Premium activated ✓" : "Receipt rejected");
+        loadPending();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "";
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      try {
+        const res = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        const token = res.access_token || res.token;
+        if (!token) throw new Error("No token returned from backend.");
+        setToken(token);
+        showDashboard();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadPending);
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      clearToken();
+      showLogin();
+    });
+
+    if (getToken()) showDashboard();
+    else showLogin();
+  </script>
+</body>
+</html>
